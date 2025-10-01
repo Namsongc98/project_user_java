@@ -4,6 +4,7 @@ import com.example.project_manage.Enum.NotificationCategory;
 import com.example.project_manage.Enum.NotificationType;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
 import lombok.*;
@@ -11,31 +12,27 @@ import lombok.*;
 import java.time.Instant;
 import java.time.LocalDateTime;
 
+@Getter
+@Setter
 @Entity
 @Table(name = "notifications")
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor
-@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 public class Notification extends BaseEntity {
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name="user_id", nullable=false)
-    private User user;
-
     private String title;
-
-    @Column(columnDefinition = "TEXT")
     private String message;
+    private String type;
 
     @Enumerated(EnumType.STRING)
-    private NotificationType type = NotificationType.SYSTEM;
-
-    private String category;
-
-    private boolean isRead = false;
-
+    private NotificationCategory category;
+    private Boolean isRead;
     private String actionUrl;
 
-    @Column(columnDefinition = "JSON")
-    private String metadata; // or use JsonType from Hibernate Types for mapping
-    private LocalDateTime createdAt;
+    @Column(columnDefinition = "json")
+    private String metadata;
+
+    // N-1 User
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    @JsonIgnore
+    private User user;
 }

@@ -14,44 +14,44 @@ import java.time.LocalDateTime;
 import java.util.Set;
 import com.fasterxml.jackson.annotation.*;
 
+@Getter
+@Setter
 @Entity
 @Table(name = "users")
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor
-@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 public class User extends BaseEntity {
 
-    @Column(nullable=false, unique=true)
+    @Column(unique = true, nullable = false)
     private String email;
 
-    @Column(nullable=false)
-    @JsonIgnore
+    @Column(nullable = false)
     private String password;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false, columnDefinition = "varchar(20) default 'USER'")
     private UserRole role = UserRole.USER;
 
     @Enumerated(EnumType.STRING)
-    private UserStatus status = UserStatus.PENDING;
+    @Column(nullable = false, columnDefinition = "varchar(20) default 'ACTIVE'")
+    private UserStatus status  = UserStatus.ACTIVE;
 
     private LocalDateTime lastLogin;
 
-    // OneToOne profile
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY, optional = true)
+    // 1-1 Profile
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Profile profile;
 
-    // memberships
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private Set<Member> memberships;
+    // 1-N Member
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<Member> members;
 
-    // tasks assigned to this user
-    @OneToMany(mappedBy = "assignee", fetch = FetchType.LAZY)
-    private Set<Task> tasks;
+    // 1-N Invitation
+    @OneToMany(mappedBy = "invitedBy", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<Invitation> invitations;
 
-    // invitations created by this user
-    @OneToMany(mappedBy = "invitedBy", fetch = FetchType.LAZY)
-    private Set<Invitation> sentInvitations;
-
-    // notifications
-    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
-    private Set<Notification> notifications;
+    // 1-N Notification
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<Notification> notifications;
 }

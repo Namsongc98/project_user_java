@@ -2,45 +2,56 @@ package com.example.project_manage.entity;
 
 import com.example.project_manage.Enum.ProjectPriority;
 import com.example.project_manage.Enum.ProjectStatus;
-import com.fasterxml.jackson.annotation.JsonBackReference;
-import com.fasterxml.jackson.annotation.JsonIdentityInfo;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
-import com.fasterxml.jackson.annotation.ObjectIdGenerators;
+import com.fasterxml.jackson.annotation.*;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
 import lombok.*;
 import java.util.Set;
 
+@Getter
+@Setter
 @Entity
 @Table(name = "projects")
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor
-@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 public class Project extends BaseEntity {
+
+    @Column(nullable = false)
     private String name;
-    @Column(columnDefinition = "TEXT")
+
     private String description;
 
     @Enumerated(EnumType.STRING)
-    private ProjectStatus status = ProjectStatus.PLANNING;
+    @Column(nullable = false, columnDefinition = "varchar(20) default 'PLANNING'")
+    private ProjectStatus status =ProjectStatus.PLANNING;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false, columnDefinition = "varchar(20) default 'MEDIUM'")
     private ProjectPriority priority = ProjectPriority.MEDIUM;
 
-    private java.time.LocalDate startDate;
-    private java.time.LocalDate endDate;
+    private LocalDateTime startDate;
+    private LocalDateTime endDate;
 
-    private Integer tasksCount = 0;
-    private Integer completedTasks = 0;
+    private Integer tasksCount;
+    private Integer completedTasks;
 
-    @OneToMany(mappedBy = "project", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    private Set<Member> members;
+    // 1-N Member
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<Member> members;
 
-    @OneToMany(mappedBy = "project", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    private Set<Task> tasks;
+    // 1-N Task
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<Task> tasks;
+
+    // 1-N Invitation
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<Invitation> invitations;
 }
